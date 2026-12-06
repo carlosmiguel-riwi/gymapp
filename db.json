@@ -1,13 +1,6 @@
 {
   "members": [
     {
-      "id": 1,
-      "name": "Ana Gómez",
-      "document": "10203040",
-      "birthDate": "1998-05-15",
-      "plan": "Mensual"
-    },
-    {
       "name": "Laurita",
       "document": "6094739",
       "birthDate": "2000-05-10",
