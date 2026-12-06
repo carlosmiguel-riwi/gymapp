@@ -1,7 +1,3 @@
-export async function findMemberByDocument(document) {
-  const cleanDocument = encodeURIComponent(String(document).trim());
-  const response = await fetch(`${API_URL}?document=${cleanDocument}`);
-
 const BASE_URL = "http://localhost:3000/members";
 
 export async function getMembers() {

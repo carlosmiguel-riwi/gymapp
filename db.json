@@ -1,11 +1,3 @@
 {
-  "members": [
-    {
-      "name": "Laurita",
-      "document": "6094739",
-      "birthDate": "2000-05-10",
-      "plan": "Mensual",
-      "id": 2
-    }
-  ]
+  "members": []
 }
