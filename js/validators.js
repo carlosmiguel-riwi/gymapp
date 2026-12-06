@@ -1,5 +1,3 @@
-// js/validators.js
-
 export function validateRequiredFields(member) {
   const { name, document, birthDate, plan } = member;
 
@@ -28,19 +26,15 @@ export function validateDocument(document) {
 }
 
 export function validateBirthDateAndAge(birthDateString) {
-  // Parseo manual YYYY-MM-DD para evitar desfases de zona horaria
   const parts = birthDateString.split("-");
   const year = Number(parts[0]);
-  const month = Number(parts[1]) - 1; // En JS los meses van de 0 a 11
+  const month = Number(parts[1]) - 1;
   const day = Number(parts[2]);
 
   const birthDate = new Date(year, month, day);
   const today = new Date();
-
-  // Normalizar "hoy" a medianoche local (00:00:00)
   const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
-  // 1. Validar fecha futura
   if (birthDate > todayMidnight) {
     return {
       ok: false,
@@ -48,7 +42,6 @@ export function validateBirthDateAndAge(birthDateString) {
     };
   }
 
-  // 2. Calcular edad exacta con mes y día
   let age = todayMidnight.getFullYear() - birthDate.getFullYear();
   const monthDiff = todayMidnight.getMonth() - birthDate.getMonth();
 
