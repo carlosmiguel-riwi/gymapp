@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de socios - GymApp</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Panel de control - GymApp</h1>
+    <a href="login.html">Cerrar sesión</a>
+  </header>
+
+  <main>
+    <section aria-labelledby="titulo-inscripcion">
+      <h2 id="titulo-inscripcion">Inscripción de socio</h2>
+      <form>
+        <div>
+          <label for="nombre-socio">Nombre completo</label>
+          <input type="text" id="nombre-socio" name="nombre" required />
+        </div>
+        <div>
+          <label for="plan-socio">Plan</label>
+          <select id="plan-socio" name="plan">
+            <option value="Mensual">Mensual</option>
+            <option value="Trimestral">Trimestral</option>
+            <option value="Anual">Anual</option>
+          </select>
+        </div>
+        <button type="submit">Registrar socio</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">Lista de socios</h2>
+      <div id="lista-socios">
+        <!-- Aquí se mostrarán los socios -->
+      </div>
+    </section>
+  </main>
+</body>
+</html>
