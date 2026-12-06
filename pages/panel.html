@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel de socios - GymApp</title>
   <link rel="stylesheet" href="../css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+  />
 </head>
 <body>
   <header>
@@ -15,19 +20,23 @@
   <main>
     <section aria-labelledby="titulo-inscripcion">
       <h2 id="titulo-inscripcion">Inscripción de socio</h2>
-      <form>
-        <div>
-          <label for="nombre-socio">Nombre completo</label>
-          <input type="text" id="nombre-socio" name="nombre" required />
-        </div>
-        <div>
-          <label for="plan-socio">Plan</label>
-          <select id="plan-socio" name="plan">
-            <option value="Mensual">Mensual</option>
-            <option value="Trimestral">Trimestral</option>
-            <option value="Anual">Anual</option>
-          </select>
-        </div>
+      <form id="form-socio">
+        <label for="nombre-socio">Nombre completo</label>
+        <input type="text" id="nombre-socio" name="nombre" />
+
+        <label for="documento-socio">Documento</label>
+        <input type="text" id="documento-socio" name="documento" />
+
+        <label for="fecha-nacimiento">Fecha de nacimiento</label>
+        <input type="date" id="fecha-nacimiento" name="fechaNacimiento" />
+
+        <label for="plan-socio">Plan</label>
+        <select id="plan-socio" name="plan">
+          <option value="Mensual">Mensual</option>
+          <option value="Trimestral">Trimestral</option>
+          <option value="Anual">Anual</option>
+        </select>
+
         <button type="submit">Registrar socio</button>
       </form>
     </section>
@@ -39,6 +48,8 @@
       </div>
     </section>
   </main>
-  <script type="module" src="../js/panel.js"></script>
+
+<script type="module" src="../js/panel.js"></script>
+
 </body>
 </html>
