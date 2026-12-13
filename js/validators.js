@@ -26,12 +26,30 @@ export function validateDocument(document) {
 }
 
 export function validateBirthDateAndAge(birthDateString) {
+  if (typeof birthDateString !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(birthDateString)) {
+    return {
+      ok: false,
+      mensaje: "Ingresa una fecha de nacimiento válida."
+    };
+  }
+
   const parts = birthDateString.split("-");
   const year = Number(parts[0]);
   const month = Number(parts[1]) - 1;
   const day = Number(parts[2]);
 
   const birthDate = new Date(year, month, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month ||
+    birthDate.getDate() !== day
+  ) {
+    return {
+      ok: false,
+      mensaje: "Ingresa una fecha de nacimiento válida."
+    };
+  }
+
   const today = new Date();
   const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
