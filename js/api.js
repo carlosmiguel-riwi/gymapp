@@ -1,6 +1,15 @@
 import { API_URL } from "./config.js";
 
 const MEMBERS_URL = `${API_URL}/members`;
+const ADMINS_URL = `${API_URL}/admins`;
+
+export async function getAdmins() {
+  const response = await fetch(ADMINS_URL);
+  if (!response.ok) {
+    throw new Error("Error al obtener administradores");
+  }
+  return await response.json();
+}
 
 export async function getMembers() {
   const response = await fetch(MEMBERS_URL);

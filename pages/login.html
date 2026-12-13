@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iniciar sesión - GymApp</title>
   <link rel="stylesheet" href="../css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
   <main>
     <h1>Iniciar sesión</h1>
-    <form action="panel.html" method="get">
+    <form id="form-login" method="post">
       <div>
         <label for="usuario">Usuario</label>
         <input type="text" id="usuario" name="usuario" required />
@@ -21,5 +22,6 @@
       <button type="submit">Entrar</button>
     </form>
   </main>
+  <script type="module" src="../js/login.js"></script>
 </body>
 </html>
