@@ -9,35 +9,31 @@ async function renderMembers() {
     return;
   }
 
-  try {
-    const members = await getMembers();
-    membersContainer.innerHTML = "";
+  const members = await getMembers();
+  membersContainer.innerHTML = "";
 
-    if (members.length === 0) {
-      membersContainer.innerHTML = "<p>No hay socios registrados.</p>";
-      return;
-    }
+  if (members.length === 0) {
+    membersContainer.innerHTML = "<p>No hay socios registrados.</p>";
+    return;
+  }
 
-    for (const member of members) {
-      const card = document.createElement("div");
-      card.className = "socio-item animate__animated animate__fadeInUp";
+  for (const member of members) {
+    const card = document.createElement("div");
+    card.className = "socio-item animate__animated animate__fadeInUp";
 
-      const info = document.createElement("span");
-      info.textContent = `${member.name} | Doc: ${member.document} | Nac: ${member.birthDate} | Plan: ${member.plan}`;
+    const info = document.createElement("span");
+    info.textContent = `${member.name} | Doc: ${member.document} | Nac: ${member.birthDate} | Plan: ${member.plan}`;
 
-      const deleteBtn = document.createElement("button");
-      deleteBtn.type = "button";
-      deleteBtn.textContent = "Eliminar";
-      deleteBtn.addEventListener("click", () => {
-        confirmDeleteMember(member);
-      });
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Eliminar";
+    deleteBtn.addEventListener("click", () => {
+      confirmDeleteMember(member);
+    });
 
-      card.appendChild(info);
-      card.appendChild(deleteBtn);
-      membersContainer.appendChild(card);
-    }
-  } catch (error) {
-    membersContainer.innerHTML = "<p>Error al cargar los socios.</p>";
+    card.appendChild(info);
+    card.appendChild(deleteBtn);
+    membersContainer.appendChild(card);
   }
 }
 
@@ -57,22 +53,33 @@ async function confirmDeleteMember(member) {
 
   try {
     await deleteMember(member.id);
-    await renderMembers();
-
-    Swal.fire({
-      icon: "success",
-      title: "Socio eliminado",
-      text: `${member.name} fue eliminado.`,
-      timer: 1800,
-      showConfirmButton: false
-    });
   } catch (error) {
     Swal.fire({
       icon: "error",
       title: "Error del servidor",
       text: "No se pudo eliminar el socio."
     });
+    return;
   }
+
+  try {
+    await renderMembers();
+  } catch (error) {
+    Swal.fire({
+      icon: "warning",
+      title: "Socio eliminado",
+      text: "El socio fue eliminado, pero no se pudo actualizar la lista. Verifica que json-server esté activo."
+    });
+    return;
+  }
+
+  Swal.fire({
+    icon: "success",
+    title: "Socio eliminado",
+    text: `${member.name} fue eliminado.`,
+    timer: 1800,
+    showConfirmButton: false
+  });
 }
 
 if (formMember) {
@@ -110,24 +117,44 @@ if (formMember) {
       }
 
       await createMember(newMember);
-      formMember.reset();
-      await renderMembers();
-
-      Swal.fire({
-        icon: "success",
-        title: "¡Socio inscrito!",
-        text: `${newMember.name} fue registrado correctamente.`,
-        timer: 2000,
-        showConfirmButton: false
-      });
     } catch (error) {
       Swal.fire({
         icon: "error",
         title: "Error del servidor",
-        text: "No se pudo completar la operación."
+        text: "No se pudo completar la operación. Verifica que json-server esté activo."
       });
+      return;
     }
+
+    formMember.reset();
+    try {
+      await renderMembers();
+    } catch (error) {
+      Swal.fire({
+        icon: "warning",
+        title: "Socio inscrito",
+        text: "El socio fue registrado, pero no se pudo actualizar la lista. Verifica que json-server esté activo."
+      });
+      return;
+    }
+
+    Swal.fire({
+      icon: "success",
+      title: "¡Socio inscrito!",
+      text: `${newMember.name} fue registrado correctamente.`,
+      timer: 2000,
+      showConfirmButton: false
+    });
   });
 }
 
-renderMembers();
+renderMembers().catch((error) => {
+  if (membersContainer) {
+    membersContainer.innerHTML = "<p>Error al cargar los socios.</p>";
+  }
+  Swal.fire({
+    icon: "error",
+    title: "Error del servidor",
+    text: "No se pudieron cargar los socios. Verifica que json-server esté activo."
+  });
+});
