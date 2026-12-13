@@ -1,11 +1,9 @@
-export async function findMemberByDocument(document) {
-  const cleanDocument = encodeURIComponent(String(document).trim());
-  const response = await fetch(`${API_URL}?document=${cleanDocument}`);
+import { API_URL } from "./config.js";
 
-const BASE_URL = "http://localhost:3000/members";
+const MEMBERS_URL = `${API_URL}/members`;
 
 export async function getMembers() {
-  const response = await fetch(BASE_URL);
+  const response = await fetch(MEMBERS_URL);
   if (!response.ok) {
     throw new Error("Error al obtener socios");
   }
@@ -13,17 +11,17 @@ export async function getMembers() {
 }
 
 export async function findMemberByDocument(document) {
-  const cleanDoc = encodeURIComponent(String(document).trim());
-  const response = await fetch(`${BASE_URL}?document=${cleanDoc}`);
+  const cleanDocument = encodeURIComponent(String(document).trim());
+  const response = await fetch(`${MEMBERS_URL}?document=${cleanDocument}`);
   if (!response.ok) {
     throw new Error("Error al buscar documento");
   }
-  const data = await response.json();
-  return data.length > 0 ? data[0] : null;
+  const members = await response.json();
+  return members.length > 0 ? members[0] : null;
 }
 
 export async function createMember(memberData) {
-  const response = await fetch(BASE_URL, {
+  const response = await fetch(MEMBERS_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(memberData)
@@ -35,7 +33,7 @@ export async function createMember(memberData) {
 }
 
 export async function deleteMember(id) {
-  const response = await fetch(`${BASE_URL}/${id}`, {
+  const response = await fetch(`${MEMBERS_URL}/${encodeURIComponent(id)}`, {
     method: "DELETE"
   });
   if (!response.ok) {
