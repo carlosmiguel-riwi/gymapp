@@ -9,11 +9,20 @@ async function renderMembers() {
     return;
   }
 
-  const members = await getMembers();
+  membersContainer.textContent = "Cargando socios…";
+
+  let members;
+  try {
+    members = await getMembers();
+  } catch (error) {
+    membersContainer.textContent = "No pudimos conectar con el servidor";
+    throw error;
+  }
+
   membersContainer.innerHTML = "";
 
   if (members.length === 0) {
-    membersContainer.innerHTML = "<p>No hay socios registrados.</p>";
+    membersContainer.textContent = "No hay socios registrados";
     return;
   }
 
@@ -82,76 +91,93 @@ async function confirmDeleteMember(member) {
   });
 }
 
+let isSubmitting = false;
+
 if (formMember) {
+  const submitButton = formMember.querySelector('button[type="submit"]');
+
   formMember.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const newMember = {
-      name: document.getElementById("nombre-socio").value.trim(),
-      document: document.getElementById("documento-socio").value.trim(),
-      birthDate: document.getElementById("fecha-nacimiento").value,
-      plan: document.getElementById("plan-socio").value
-    };
-
-    const validation = validateMember(newMember);
-    if (!validation.ok) {
-      Swal.fire({
-        icon: "warning",
-        title: "Datos inválidos",
-        text: validation.mensaje,
-        confirmButtonText: "Entendido"
-      });
+    if (isSubmitting) {
       return;
     }
 
+    isSubmitting = true;
+    if (submitButton) {
+      submitButton.disabled = true;
+    }
+
     try {
-      const existingMember = await findMemberByDocument(newMember.document);
-      if (existingMember) {
+      const newMember = {
+        name: document.getElementById("nombre-socio").value.trim(),
+        document: document.getElementById("documento-socio").value.trim(),
+        birthDate: document.getElementById("fecha-nacimiento").value,
+        plan: document.getElementById("plan-socio").value
+      };
+
+      const validation = validateMember(newMember);
+      if (!validation.ok) {
         Swal.fire({
-          icon: "error",
-          title: "Documento duplicado",
-          text: `Ya existe un socio registrado con el documento ${newMember.document}.`,
-          confirmButtonText: "Aceptar"
+          icon: "warning",
+          title: "Datos inválidos",
+          text: validation.mensaje,
+          confirmButtonText: "Entendido"
         });
         return;
       }
 
-      await createMember(newMember);
-    } catch (error) {
-      Swal.fire({
-        icon: "error",
-        title: "Error del servidor",
-        text: "No se pudo completar la operación. Verifica que json-server esté activo."
-      });
-      return;
-    }
+      try {
+        const existingMember = await findMemberByDocument(newMember.document);
+        if (existingMember) {
+          Swal.fire({
+            icon: "error",
+            title: "Documento duplicado",
+            text: `Ya existe un socio registrado con el documento ${newMember.document}.`,
+            confirmButtonText: "Aceptar"
+          });
+          return;
+        }
 
-    formMember.reset();
-    try {
-      await renderMembers();
-    } catch (error) {
-      Swal.fire({
-        icon: "warning",
-        title: "Socio inscrito",
-        text: "El socio fue registrado, pero no se pudo actualizar la lista. Verifica que json-server esté activo."
-      });
-      return;
-    }
+        await createMember(newMember);
+      } catch (error) {
+        Swal.fire({
+          icon: "error",
+          title: "Error del servidor",
+          text: "No se pudo completar la operación. Verifica que json-server esté activo."
+        });
+        return;
+      }
 
-    Swal.fire({
-      icon: "success",
-      title: "¡Socio inscrito!",
-      text: `${newMember.name} fue registrado correctamente.`,
-      timer: 2000,
-      showConfirmButton: false
-    });
+      formMember.reset();
+      try {
+        await renderMembers();
+      } catch (error) {
+        Swal.fire({
+          icon: "warning",
+          title: "Socio inscrito",
+          text: "El socio fue registrado, pero no se pudo actualizar la lista. Verifica que json-server esté activo."
+        });
+        return;
+      }
+
+      Swal.fire({
+        icon: "success",
+        title: "¡Socio inscrito!",
+        text: `${newMember.name} fue registrado correctamente.`,
+        timer: 2000,
+        showConfirmButton: false
+      });
+    } finally {
+      isSubmitting = false;
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+    }
   });
 }
 
 renderMembers().catch((error) => {
-  if (membersContainer) {
-    membersContainer.innerHTML = "<p>Error al cargar los socios.</p>";
-  }
   Swal.fire({
     icon: "error",
     title: "Error del servidor",
