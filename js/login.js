@@ -1,7 +1,9 @@
 import { getAdmins } from "./api.js";
+import { redirectIfLogged } from "./auth.js";
 import { SESSION_STORAGE_KEY } from "./config.js";
 
-const loginForm = document.getElementById("form-login");
+const session = redirectIfLogged();
+const loginForm = session ? null : document.getElementById("form-login");
 
 if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {

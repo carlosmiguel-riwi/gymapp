@@ -1,8 +1,36 @@
 import { validateMember } from "./validators.js";
 import { findMemberByDocument, createMember, getMembers, deleteMember } from "./api.js";
+import { logout, requireAuth } from "./auth.js";
 
-const formMember = document.getElementById("form-socio");
-const membersContainer = document.getElementById("lista-socios");
+const session = requireAuth();
+const formMember = session ? document.getElementById("form-socio") : null;
+const membersContainer = session ? document.getElementById("lista-socios") : null;
+
+if (session) {
+  const adminGreeting = document.getElementById("admin-greeting");
+  if (adminGreeting) {
+    adminGreeting.textContent = `Hola, ${session.user}`;
+  }
+
+  const logoutLink = document.getElementById("logout-link");
+  if (logoutLink) {
+    logoutLink.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const result = await Swal.fire({
+        title: "Cerrar sesión",
+        text: "¿Seguro que deseas cerrar sesión?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, cerrar sesión",
+        cancelButtonText: "Cancelar"
+      });
+
+      if (result.isConfirmed) {
+        logout();
+      }
+    });
+  }
+}
 
 async function renderMembers() {
   if (!membersContainer) {
